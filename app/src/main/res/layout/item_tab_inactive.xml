@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabInactive"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:background="@drawable/bg_tab_inactive"
+    android:minWidth="80dp">
+
+    <!-- Language Color Dot -->
+    <View
+        android:id="@+id/vTabDot"
+        android:layout_width="7dp"
+        android:layout_height="7dp"
+        android:background="@drawable/bg_tab_dot"
+        android:layout_marginEnd="6dp" />
+
+    <!-- File Name -->
+    <TextView
+        android:id="@+id/tvTabName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="file.py"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:fontFamily="@font/jetbrains_mono"
+        android:singleLine="true" />
+
+    <!-- Close Button -->
+    <TextView
+        android:id="@+id/tvTabClose"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:text="×"
+        android:textColor="@color/text_dim"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:layout_marginStart="6dp" />
+
+</LinearLayout>

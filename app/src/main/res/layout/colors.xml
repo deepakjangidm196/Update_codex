@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_void">#FF050508</color>
+    <color name="bg_deep">#FF0A0A10</color>
+    <color name="bg_card">#FF0F0F18</color>
+    <color name="bg_panel">#FF13131E</color>
+    <color name="bg_hover">#FF1A1A28</color>
+    <color name="bg_ai_index">#1A06B6D4</color>
+
+    <!-- Borders -->
+    <color name="border_default">#0FFFFFFF</color>
+    <color name="border_glow">#4D6366F1</color>
+
+    <!-- Accents -->
+    <color name="accent">#FF6366F1</color>
+    <color name="accent_soft">#266366F1</color>
+    <color name="accent_bright">#FF818CF8</color>
+    <color name="color_ai">#FF06B6D4</color>
+    <color name="color_ai_soft">#1F06B6D4</color>
+
+    <!-- Status Colors -->
+    <color name="color_green">#FF10B981</color>
+    <color name="color_red">#FFEF4444</color>
+    <color name="color_orange">#FFF59E0B</color>
+    <color name="color_pink">#FFEC4899</color>
+
+    <!-- Syntax Highlighting -->
+    <color name="syntax_keyword">#FFC792EA</color>
+    <color name="syntax_function">#FF82AAFF</color>
+    <color name="syntax_string">#FFC3E88D</color>
+    <color name="syntax_number">#FFF78C6C</color>
+    <color name="syntax_comment">#FF546E7A</color>
+    <color name="syntax_class">#FFFFCB6B</color>
+    <color name="syntax_ai_line">#1506B6D4</color>
+    <color name="syntax_active_line">#1A6366F1</color>
+
+    <!-- Text -->
+    <color name="text_primary">#FFF0F0FF</color>
+    <color name="text_secondary">#80F0F0FF</color>
+    <color name="text_dim">#40F0F0FF</color>
+
+    <!-- Nav -->
+    <color name="nav_active">#FF818CF8</color>
+    <color name="nav_inactive">#40F0F0FF</color>
+</resources>

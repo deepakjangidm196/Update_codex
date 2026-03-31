@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:#050508!important; width:100vw; height:100vh; overflow:hidden; }
+
+#app { display:flex; flex-direction:column; height:100vh; width:100vw; }
+
+/* ── TABS ── */
+#tabsBar {
+  display:flex; align-items:stretch; flex-shrink:0;
+  background:#0a0a10; border-bottom:1px solid #1a1a28;
+  overflow-x:auto; overflow-y:hidden; height:36px;
+  scrollbar-width:none;
+}
+#tabsBar::-webkit-scrollbar { display:none; }
+.tab {
+  display:flex; align-items:center; gap:5px;
+  padding:0 10px; min-width:80px; max-width:140px;
+  border-right:1px solid #1a1a28; cursor:pointer;
+  font-size:11px; color:#80f0f0ff; white-space:nowrap;
+  flex-shrink:0; position:relative; user-select:none;
+}
+.tab.active { background:#050508; color:#f0f0ff; border-bottom:2px solid #6366f1; }
+.tab:not(.active):hover { background:#1a1a28; }
+.tab-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.tab-name { overflow:hidden; text-overflow:ellipsis; flex:1; }
+.tab-mod { color:#f59e0b; font-size:8px; }
+.tab-x {
+  width:15px; height:15px; border-radius:3px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; color:#40f0f0ff; flex-shrink:0;
+}
+.tab-x:hover { background:#ef444440; color:#ef4444; }
+.tab-add {
+  display:flex; align-items:center; justify-content:center;
+  width:36px; flex-shrink:0; cursor:pointer;
+  color:#40f0f0ff; font-size:20px; font-weight:300;
+}
+.tab-add:hover { color:#818cf8; }
+
+/* ── FIND BAR ── */
+#findBar {
+  display:none; background:#0f0f18;
+  border-bottom:1px solid #6366f140;
+  padding:5px 8px; flex-shrink:0;
+}
+#findBar.show { display:block; }
+.find-row { display:flex; gap:5px; align-items:center; margin-bottom:4px; }
+.find-row:last-child { margin-bottom:0; }
+#findInput, #replaceInput {
+  flex:1; background:#050508; border:1px solid #6366f140;
+  border-radius:6px; padding:5px 9px; color:#f0f0ff;
+  font-size:12px; font-family:monospace; outline:none; min-width:0;
+}
+#findInput:focus, #replaceInput:focus { border-color:#6366f1; }
+#findCount { color:#546e7a; font-size:11px; min-width:44px; text-align:right; flex-shrink:0; }
+.fb { background:#1a1a28; border:1px solid #1a1a28; border-radius:6px; padding:4px 9px; color:#f0f0ff; font-size:11px; cursor:pointer; flex-shrink:0; white-space:nowrap; }
+.fb:hover { border-color:#6366f140; }
+.fb.ai { color:#06b6d4; }
+.fb.cl { background:transparent; border:none; color:#ef4444; font-size:16px; padding:2px 5px; }
+.opt { background:#1a1a28; border:1px solid #1a1a28; border-radius:4px; padding:3px 7px; color:#546e7a; font-size:10px; cursor:pointer; flex-shrink:0; }
+.opt.on { background:#6366f130; border-color:#6366f1; color:#818cf8; }
+
+/* ── EDITOR ── */
+#editorWrap { flex:1; overflow:hidden; min-height:0; }
+.CodeMirror { height:100%!important; width:100%!important; font-family:monospace!important; font-size:13px!important; line-height:20px!important; background:#050508!important; color:#f0f0ff!important; }
+.CodeMirror-scroll { background:#050508!important; overflow:auto!important; height:100%!important; }
+.CodeMirror-sizer,.CodeMirror-lines,.CodeMirror-code { background:#050508!important; }
+.CodeMirror-lines { padding:8px 0!important; }
+.CodeMirror-line { padding:0 10px!important; }
+.CodeMirror-gutters { background:#050508!important; border-right:1px solid #1a1a28!important; }
+.CodeMirror-linenumber { color:#40f0f0ff!important; padding:0 6px!important; min-width:26px!important; }
+.CodeMirror-selected { background:#6366f150!important; }
+.CodeMirror-focused .CodeMirror-selected { background:#6366f150!important; }
+.CodeMirror-cursor { border-left:2px solid #06b6d4!important; }
+.CodeMirror-activeline-background { background:#1a1a2880!important; }
+.CodeMirror-matchingbracket { color:#06b6d4!important; background:#6366f130!important; border-bottom:none!important; }
+.cm-searching { background:#f59e0b40!important; border-radius:2px; }
+
+.cm-keyword  { color:#c792ea!important; font-weight:bold; }
+.cm-string,.cm-string-2 { color:#c3e88d!important; }
+.cm-number   { color:#f78c6c!important; }
+.cm-comment  { color:#546e7a!important; font-style:italic; }
+.cm-def      { color:#82aaff!important; }
+.cm-variable,.cm-variable-2 { color:#f0f0ff!important; }
+.cm-variable-3 { color:#ffcb6b!important; }
+.cm-operator { color:#89ddff!important; }
+.cm-property { color:#f0f0ff!important; }
+.cm-atom     { color:#f78c6c!important; }
+.cm-tag      { color:#f07178!important; }
+.cm-attribute{ color:#c792ea!important; }
+.cm-builtin  { color:#82aaff!important; }
+.cm-type     { color:#ffcb6b!important; }
+.cm-meta     { color:#546e7a!important; }
+.cm-header   { color:#818cf8!important; font-weight:bold; }
+.cm-link     { color:#06b6d4!important; }
+.cm-bracket  { color:#89ddff!important; }
+
+.CodeMirror-hints { background:#13131e!important; border:1px solid #6366f140!important; border-radius:10px!important; box-shadow:0 8px 32px rgba(0,0,0,.95)!important; font-family:monospace!important; font-size:12px!important; z-index:99999!important; max-height:200px!important; overflow-y:auto!important; padding:4px 0!important; min-width:200px!important; }
+.CodeMirror-hint { color:#f0f0ff!important; padding:6px 13px!important; cursor:pointer!important; white-space:nowrap!important; }
+.CodeMirror-hint:hover { background:#6366f120!important; }
+.CodeMirror-hint-active { background:#6366f145!important; color:#818cf8!important; }
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:#050508; }
+::-webkit-scrollbar-thumb { background:#6366f130; border-radius:2px; }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="tabsBar">
+    <div class="tab-add" onclick="addNewTab()">+</div>
+  </div>
+  <div id="findBar">
+    <div class="find-row">
+      <input id="findInput" placeholder="Find..." oninput="doFind()" onkeydown="findKey(event)">
+      <span id="findCount">0/0</span>
+      <button class="opt" id="oAa" onclick="tog('case')" title="Case sensitive">Aa</button>
+      <button class="opt" id="oW"  onclick="tog('word')" title="Whole word">W</button>
+      <button class="opt" id="oRe" onclick="tog('regex')" title="Regex">.*</button>
+      <button class="fb" onclick="findPrev()">↑</button>
+      <button class="fb" onclick="findNext()">↓</button>
+      <button class="fb cl" onclick="closeFindBar()">×</button>
+    </div>
+    <div class="find-row">
+      <input id="replaceInput" placeholder="Replace...">
+      <button class="fb ai" onclick="repOne()">Replace</button>
+      <button class="fb ai" onclick="repAll()">All</button>
+    </div>
+  </div>
+  <div id="editorWrap">
+    <textarea id="editor"></textarea>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// SNIPPETS
+// ══════════════════════════════
+var S={fn:'function name() {\n\t\n}',afn:'const name = async () => {\n\t\n};',arrow:'const name = () => {\n\t\n};',log:'console.log();',warn:'console.warn();',err:'console.error();',if:'if (condition) {\n\t\n}',ife:'if (condition) {\n\t\n} else {\n\t\n}',for:'for (let i = 0; i < n; i++) {\n\t\n}',forof:'for (const item of items) {\n\t\n}',while:'while (condition) {\n\t\n}',try:'try {\n\t\n} catch (err) {\n\tconsole.error(err);\n}',class:'class Name {\n\tconstructor() {\n\t\t\n\t}\n}',fetch:'const response = await fetch(url);\nconst data = await response.json();',prom:'new Promise((resolve, reject) => {\n\t\n});',imp:"import  from '';",sw:'switch (val) {\n\tcase :\n\t\t\n\t\tbreak;\n\tdefault:\n\t\t\n}',const:'const  = ;',let:'let  = ;',ret:'return ;',html:'<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="UTF-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t<title>Page</title>\n\t<style>\n\t\t\n\t</style>\n</head>\n<body>\n\t\n\t<script>\n\t\t\n\t<\/script>\n</body>\n</html>',div:'<div class="">\n\t\n</div>',span:'<span class=""></span>',button:'<button type="button" onclick="">\n\tClick me\n</button>',btn:'<button type="button" onclick="">\n\tClick me\n</button>',input:'<input type="text" id="" name="" placeholder="" />',inp:'<input type="text" id="" name="" placeholder="" />',form:'<form action="#" method="POST">\n\t\n\t<button type="submit">Submit</button>\n</form>',nav:'<nav class="navbar">\n\t<ul>\n\t\t<li><a href="#">Home</a></li>\n\t\t<li><a href="#">About</a></li>\n\t</ul>\n</nav>',navbar:'<nav class="navbar">\n\t<div class="brand">Logo</div>\n\t<ul class="nav-links">\n\t\t<li><a href="#">Home</a></li>\n\t\t<li><a href="#">About</a></li>\n\t\t<li><a href="#">Contact</a></li>\n\t</ul>\n</nav>',header:'<header>\n\t\n</header>',footer:'<footer>\n\t\n</footer>',section:'<section class="">\n\t\n</section>',main:'<main>\n\t\n</main>',card:'<div class="card">\n\t<div class="card-header">Title</div>\n\t<div class="card-body">\n\t\t\n\t</div>\n</div>',modal:'<div class="modal">\n\t<div class="modal-content">\n\t\t<span class="close">&times;</span>\n\t\t\n\t</div>\n</div>',ul:'<ul>\n\t<li></li>\n\t<li></li>\n</ul>',ol:'<ol>\n\t<li></li>\n\t<li></li>\n</ol>',li:'<li></li>',table:'<table>\n\t<thead>\n\t\t<tr><th>Col1</th><th>Col2</th></tr>\n\t</thead>\n\t<tbody>\n\t\t<tr><td></td><td></td></tr>\n\t</tbody>\n</table>',img:'<img src="" alt="" />',a:'<a href="#" target="_blank">Link</a>',p:'<p></p>',h1:'<h1></h1>',h2:'<h2></h2>',h3:'<h3></h3>',select:'<select name="">\n\t<option value="">Option</option>\n</select>',label:'<label for=""></label>',scr:'<script>\n\t\n<\/script>',sty:'<style>\n\t\n</style>',lnk:'<link rel="stylesheet" href="style.css" />',meta:'<meta name="" content="" />',def:'def name(params):\n\tpass',cls:'class Name:\n\tdef __init__(self):\n\t\tpass',pr:'print()',forr:'for i in range(n):\n\tpass',trypy:'try:\n\tpass\nexcept Exception as e:\n\tprint(e)',ifmain:'if __name__ == "__main__":\n\tmain()',flex:'display: flex;\nalign-items: center;\njustify-content: center;',grid:'display: grid;\ngrid-template-columns: repeat(3, 1fr);\ngap: 16px;',media:'@media (max-width: 768px) {\n\t\n}',anim:'@keyframes name {\n\tfrom { }\n\tto { }\n}',shadow:'box-shadow: 0 4px 16px rgba(0,0,0,0.3);',trans:'transition: all 0.3s ease;',grad:'background: linear-gradient(135deg, #6366f1, #06b6d4);',sout:'System.out.println();',psvm:'public static void main(String[] args) {\n\t\n}',fori:'for (int i = 0; i < n; i++) {\n\t\n}',fore:'for (Type item : items) {\n\t\n}',jcls:'public class Name {\n\t\n}'};
+
+var W={js:['async','await','boolean','break','case','catch','class','const','continue','default','delete','do','else','export','extends','false','finally','for','function','if','import','in','instanceof','let','new','null','of','return','static','super','switch','this','throw','true','try','typeof','undefined','var','void','while','yield','Array','Object','String','Number','Boolean','Promise','Map','Set','Date','Math','JSON','console','window','document','fetch','setTimeout','setInterval','addEventListener','querySelector','getElementById','innerHTML','classList','style','forEach','map','filter','reduce','find','includes','indexOf','push','pop','split','join','replace','trim','toString','parseInt','parseFloat','then','catch','finally','resolve','reject'],html:['a','article','aside','body','br','button','btn','canvas','div','em','fieldset','footer','form','h1','h2','h3','h4','h5','h6','head','header','hr','html','i','iframe','img','input','inp','label','li','link','main','meta','modal','nav','navbar','noscript','ol','option','p','pre','section','select','small','span','strong','style','table','tbody','td','template','textarea','tfoot','th','thead','title','tr','ul','video','class','id','src','href','alt','type','name','value','placeholder','onclick','onchange','action','method','target','rel','charset','content','disabled','checked','required','width','height','data-','aria-'],py:['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','not','or','pass','raise','return','try','while','with','yield','abs','all','any','bool','dict','enumerate','filter','float','frozenset','getattr','hasattr','input','int','isinstance','len','list','map','max','min','next','open','ord','print','range','repr','reversed','round','set','setattr','sorted','str','sum','super','tuple','type','zip','self','__init__','__name__','__main__','append','extend','remove','pop','sort','keys','values','items','get','update','strip','split','join','replace','find','upper','lower'],css:['align-items','animation','background','background-color','border','border-radius','box-shadow','box-sizing','color','cursor','display','filter','flex','flex-direction','flex-wrap','font-family','font-size','font-weight','gap','grid','grid-template-columns','height','justify-content','left','line-height','margin','max-width','min-height','opacity','outline','overflow','padding','position','right','text-align','text-decoration','text-transform','top','transform','transition','visibility','width','z-index','absolute','auto','block','bold','center','column','fixed','flex','grid','hidden','inherit','initial','inline','inline-block','none','normal','pointer','relative','solid','static','sticky','unset','rgba','rgb','em','rem','px','vh','vw','fr','hover','focus','active','before','after','not','important','media','keyframes'],java:['abstract','boolean','break','case','catch','char','class','continue','default','do','double','else','extends','final','finally','float','for','if','implements','import','instanceof','int','interface','long','new','null','package','private','protected','public','return','short','static','super','switch','this','throw','throws','true','try','void','while','String','Integer','Double','Boolean','ArrayList','List','HashMap','Map','System','Math','Arrays','Exception','Override','println','size','isEmpty','contains','get','put','add','remove','equals','toString','length','substring','indexOf']};
+
+// ══════════════════════════════
+// TAB SYSTEM
+// ══════════════════════════════
+var tabs=[], activeId=null, tc=0;
+
+var COLORS={'.js':'#f7df1e','.jsx':'#f7df1e','.ts':'#3178c6','.tsx':'#3178c6','.py':'#3776ab','.java':'#ed8b00','.kt':'#7f52ff','.html':'#e34f26','.htm':'#e34f26','.css':'#264de4','.xml':'#f05138','.json':'#fbc02d','.md':'#ffffff','.cpp':'#00599c','.c':'#00599c','.sh':'#4eaa25','.go':'#00acd7','.rs':'#dea584','.rb':'#cc342d','.php':'#8892bf'};
+var MODES={'.js':'javascript','.jsx':'javascript','.ts':'javascript','.tsx':'javascript','.py':'python','.java':'text/x-java','.kt':'text/x-kotlin','.html':'htmlmixed','.htm':'htmlmixed','.css':'css','.xml':'xml','.cpp':'text/x-c++src','.c':'text/x-csrc','.md':'markdown','.json':'javascript'};
+
+function ext(name){return name.includes('.')?name.substring(name.lastIndexOf('.')):''}
+function tabColor(name){return COLORS[ext(name)]||'#818cf8';}
+function tabMode(name){return MODES[ext(name)]||'javascript';}
+
+function renderTabs(){
+  var bar=document.getElementById('tabsBar');
+  bar.innerHTML='';
+  tabs.forEach(function(t){
+    var el=document.createElement('div');
+    el.className='tab'+(t.id===activeId?' active':'');
+    el.innerHTML='<div class="tab-dot" style="background:'+tabColor(t.name)+'"></div>'+
+      '<span class="tab-name">'+t.name+'</span>'+
+      (t.mod?'<span class="tab-mod">●</span>':'')+
+      '<div class="tab-x" data-id="'+t.id+'">×</div>';
+    el.querySelector('.tab-x').onclick=function(e){e.stopPropagation();closeTab(parseInt(this.dataset.id));};
+    el.onclick=function(){switchTab(t.id);};
+    bar.appendChild(el);
+  });
+  var add=document.createElement('div');
+  add.className='tab-add'; add.textContent='+'; add.onclick=addNewTab;
+  bar.appendChild(add);
+}
+
+function saveActiveTab(){
+  if(activeId===null)return;
+  var t=tabs.find(function(x){return x.id===activeId;});
+  if(t){t.code=editor.getValue();t.cursor=editor.getCursor();t.scroll=editor.getScrollInfo();}
+}
+
+function switchTab(id){
+  saveActiveTab();
+  activeId=id;
+  var t=tabs.find(function(x){return x.id===id;});
+  if(!t)return;
+  editor.setValue(t.code||'');
+  editor.setOption('mode',t.mode||'javascript');
+  setTimeout(function(){
+    if(t.cursor)editor.setCursor(t.cursor);
+    if(t.scroll)editor.scrollTo(t.scroll.left,t.scroll.top);
+    editor.refresh();
+  },50);
+  renderTabs();
+  if(window.CodexBridge)window.CodexBridge.onTabSwitch(t.name,t.code||'');
+}
+
+function closeTab(id){
+  var idx=tabs.findIndex(function(x){return x.id===id;});
+  if(idx===-1)return;
+  if(tabs.length===1){editor.setValue('');tabs[0].code='';tabs[0].mod=false;renderTabs();return;}
+  tabs.splice(idx,1);
+  if(activeId===id){activeId=null;switchTab(tabs[Math.min(idx,tabs.length-1)].id);}
+  else renderTabs();
+}
+
+function addNewTab(){
+  saveActiveTab();
+  var id=++tc;
+  var name='untitled'+id+'.js';
+  tabs.push({id:id,name:name,code:'// '+name+'\n',mode:'javascript',mod:false,cursor:null,scroll:null});
+  switchTab(id);
+  document.getElementById('tabsBar').scrollLeft=99999;
+}
+
+window.addNewTab=addNewTab;
+
+// Open existing file in tab (from Java)
+window.openFileInTab=function(filename,code,mode){
+  saveActiveTab();
+  // Check if already open
+  var existing=tabs.find(function(t){return t.name===filename;});
+  if(existing){
+    existing.code=code;
+    switchTab(existing.id);
+    return;
+  }
+  var id=++tc;
+  tabs.push({id:id,name:filename,code:code||'',mode:mode||tabMode(filename),mod:false,cursor:null,scroll:null});
+  switchTab(id);
+};
+
+// ══════════════════════════════
+// CREATE EDITOR
+// ══════════════════════════════
+var editor=CodeMirror.fromTextArea(document.getElementById('editor'),{
+  mode:'javascript', lineNumbers:true, indentUnit:2, tabSize:2,
+  indentWithTabs:false, lineWrapping:false, autofocus:false,
+  styleActiveLine:true, matchBrackets:true, autoCloseBrackets:true,
+  autoCloseTags:true, foldGutter:true,
+  gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],
+  extraKeys:{
+    'Enter':function(cm){
+      var cur=cm.getCursor(),line=cm.getLine(cur.line);
+      var word=line.substring(0,cur.ch).split(/[\s{(;,<>\n\t=+\-*\/!@#$%^&|?:]/).pop();
+      if(word&&S[word]){cm.replaceRange(S[word],{line:cur.line,ch:cur.ch-word.length},cur);return;}
+      cm.execCommand('newlineAndIndent');
+    },
+    'Tab':function(cm){
+      if(cm.somethingSelected()){cm.execCommand('indentMore');return;}
+      var cur=cm.getCursor(),line=cm.getLine(cur.line);
+      var word=line.substring(0,cur.ch).split(/[\s{(;,<>\n\t=+\-*\/!@#$%^&|?:]/).pop();
+      if(word&&S[word]){cm.replaceRange(S[word],{line:cur.line,ch:cur.ch-word.length},cur);return;}
+      cm.execCommand('indentMore');
+    },
+    'Shift-Tab':'indentLess'
+  }
+});
+
+// Fit editor height
+function resize(){
+  var bar=document.getElementById('tabsBar');
+  var find=document.getElementById('findBar');
+  var wrap=document.getElementById('editorWrap');
+  var used=bar.offsetHeight+(find.classList.contains('show')?find.offsetHeight:0);
+  wrap.style.height=(window.innerHeight-used)+'px';
+  editor.setSize('100%','100%');
+  editor.refresh();
+}
+window.addEventListener('resize',resize);
+
+// Track modifications
+editor.on('change',function(cm,ch){
+  if(ch.origin==='setValue')return;
+  var t=tabs.find(function(x){return x.id===activeId;});
+  if(t&&!t.mod){t.mod=true;renderTabs();}
+  if(window.CodexBridge)window.CodexBridge.onCodeChanged(cm.getValue());
+});
+
+// ══════════════════════════════
+// SUGGESTIONS
+// ══════════════════════════════
+function buildHint(cm){
+  var cur=cm.getCursor(),line=cm.getLine(cur.line),end=cur.ch,start=end;
+  while(start>0&&/[\w!<]/.test(line.charAt(start-1)))start--;
+  var typed=line.slice(start,end);if(typed.length<1)return null;
+  var tl=typed.toLowerCase(),list=[],seen={};
+  Object.keys(S).forEach(function(k){
+    if(k.startsWith(tl)&&!seen[k]){seen[k]=true;
+      var p=S[k].replace(/\n/g,' ').replace(/\t/g,'').substring(0,22);
+      list.push({text:S[k],displayText:'⚡ '+k+'  '+p,hint:function(cm,data,item){cm.replaceRange(item.text,data.from,data.to,'+complete');}});
+    }
+  });
+  var mode=cm.getOption('mode');
+  var words=mode==='python'?W.py:mode==='htmlmixed'?W.html:mode==='css'?W.css:(mode==='text/x-java'||mode==='text/x-kotlin')?W.java:W.js;
+  words.forEach(function(w){if(w.toLowerCase().startsWith(tl)&&!seen[w]&&w!==typed){seen[w]=true;list.push({text:w,displayText:w});}});
+  if(!list.length)return null;
+  return{list:list,from:CodeMirror.Pos(cur.line,start),to:CodeMirror.Pos(cur.line,end)};
+}
+
+editor.on('keyup',function(cm,e){
+  var skip=[8,9,13,16,17,18,19,20,27,33,34,35,36,37,38,39,40,45,46,91,93,112,113,114,115,116,117,118,119,120,121,122,123];
+  if(skip.indexOf(e.keyCode)!==-1)return;
+  if(!cm.state.completionActive)cm.showHint({hint:buildHint,completeSingle:false,closeOnUnfocus:true});
+});
+
+// ══════════════════════════════
+// FIND & REPLACE
+// ══════════════════════════════
+var matches=[],mIdx=-1,overlay=null,opts={case:false,word:false,regex:false};
+
+function tog(k){opts[k]=!opts[k];document.getElementById(k==='case'?'oAa':k==='word'?'oW':'oRe').classList.toggle('on',opts[k]);doFind();}
+
+window.openFindReplace=function(){
+  document.getElementById('findBar').classList.add('show');
+  document.getElementById('findInput').focus();
+  resize();
+};
+function closeFindBar(){
+  document.getElementById('findBar').classList.remove('show');
+  if(overlay){editor.removeOverlay(overlay);overlay=null;}
+  matches=[];mIdx=-1;document.getElementById('findCount').textContent='0/0';
+  resize();editor.focus();
+}
+
+function buildRe(q){
+  if(opts.regex){try{return new RegExp(q,opts.case?'g':'gi');}catch(e){return null;}}
+  var esc=q.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&');
+  if(opts.word)esc='\\b'+esc+'\\b';
+  return new RegExp(esc,opts.case?'g':'gi');
+}
+
+function doFind(){
+  if(overlay){editor.removeOverlay(overlay);overlay=null;}
+  matches=[];mIdx=-1;document.getElementById('findCount').textContent='0/0';
+  var q=document.getElementById('findInput').value;if(!q)return;
+  var re=buildRe(q);if(!re)return;
+  overlay={token:function(stream){re.lastIndex=0;if(stream.match(re))return'searching';stream.next();while(!stream.eol()){re.lastIndex=0;if(re.exec(stream.string.slice(stream.pos))&&re.exec(stream.string.slice(stream.pos)).index===0)break;stream.next();}}};
+  editor.addOverlay(overlay);
+  var code=editor.getValue(),m,re2=buildRe(q);re2.lastIndex=0;
+  while((m=re2.exec(code))!==null){matches.push({from:editor.posFromIndex(m.index),to:editor.posFromIndex(m.index+m[0].length)});if(re2.lastIndex===m.index)re2.lastIndex++;}
+  document.getElementById('findCount').textContent=matches.length+'/'+matches.length;
+  if(matches.length){mIdx=0;highlight();}
+}
+
+function highlight(){
+  if(!matches.length)return;
+  mIdx=(mIdx+matches.length)%matches.length;
+  var m=matches[mIdx];editor.setSelection(m.from,m.to);editor.scrollIntoView({from:m.from,to:m.to},100);
+  document.getElementById('findCount').textContent=(mIdx+1)+'/'+matches.length;
+}
+function findNext(){mIdx++;highlight();}
+function findPrev(){mIdx--;highlight();}
+function findKey(e){if(e.key==='Enter'){e.shiftKey?findPrev():findNext();}if(e.key==='Escape')closeFindBar();}
+
+function repOne(){
+  if(!matches.length)return;
+  var rep=document.getElementById('replaceInput').value;
+  var m=matches[mIdx<0?0:mIdx];editor.replaceRange(rep,m.from,m.to);doFind();
+}
+function repAll(){
+  if(!matches.length)return;
+  var rep=document.getElementById('replaceInput').value;
+  var q=document.getElementById('findInput').value;
+  var re=buildRe(q);if(!re)return;
+  editor.setValue(editor.getValue().replace(re,rep));
+  doFind();
+  if(window.CodexBridge)window.CodexBridge.onCodeChanged(editor.getValue());
+}
+
+// ══════════════════════════════
+// BRIDGE
+// ══════════════════════════════
+var modeMap={javascript:'javascript',typescript:'javascript',python:'python',java:'text/x-java',kotlin:'text/x-kotlin',html:'htmlmixed',css:'css',xml:'xml',cpp:'text/x-c++src',c:'text/x-csrc',markdown:'markdown',json:'javascript'};
+
+window.getCode=function(){
+  saveActiveTab();
+  var t=tabs.find(function(x){return x.id===activeId;});
+  return t?t.code:editor.getValue();
+};
+
+window.setCode=function(code,lang,filename){
+  var t=tabs.find(function(x){return x.id===activeId;});
+  if(t){
+    t.code=code||'';
+    if(lang)t.mode=lang;
+    if(filename)t.name=filename;
+  }
+  editor.setValue(code||'');
+  if(lang)editor.setOption('mode',lang);
+  editor.refresh();
+  renderTabs();
+};
+
+window.setLanguage=function(lang){
+  editor.setOption('mode',lang);
+  var t=tabs.find(function(x){return x.id===activeId;});
+  if(t)t.mode=lang;
+};
+
+window.insertText=function(text){
+  editor.replaceRange(text,editor.getCursor());
+  editor.focus();
+};
+
+window.saveCurrentTab=function(){
+  var t=tabs.find(function(x){return x.id===activeId;});
+  if(t){t.code=editor.getValue();t.mod=false;renderTabs();}
+};
+
+window.getCurrentTabName=function(){
+  var t=tabs.find(function(x){return x.id===activeId;});
+  return t?t.name:'main.js';
+};
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+setTimeout(function(){
+  var id=++tc;
+  tabs=[{id:id,name:'main.js',code:'// CodeX AI\n',mode:'javascript',mod:false,cursor:null,scroll:null}];
+  activeId=id;
+  editor.setValue('// CodeX AI\n');
+  renderTabs();
+  resize();
+  if(window.CodexBridge)window.CodexBridge.onEditorReady();
+},200);
+</script>
+</body>
+</html>

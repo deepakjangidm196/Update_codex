@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/fileItem"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:background="@drawable/selector_file_item">
+
+    <!-- Indent spacer — width set dynamically in Java/Kotlin based on folder depth -->
+    <View
+        android:id="@+id/vIndent"
+        android:layout_width="0dp"
+        android:layout_height="1dp" />
+
+    <!-- File / Folder Icon -->
+    <ImageView
+        android:id="@+id/ivFileIcon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_file_icon"
+        android:padding="6dp"
+        android:src="@drawable/ic_folder"
+        android:scaleType="fitCenter"
+        android:contentDescription="file icon" />
+
+    <!-- File / Folder Name -->
+    <TextView
+        android:id="@+id/tvFileName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/text_primary"
+        android:textSize="12sp"
+        android:fontFamily="@font/jetbrains_mono"
+        android:singleLine="true"
+        android:ellipsize="end" />
+
+    <!-- File size / folder item count -->
+    <TextView
+        android:id="@+id/tvFileMeta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:textColor="@color/text_dim"
+        android:textSize="9sp"
+        android:fontFamily="@font/jetbrains_mono" />
+
+    <!-- Chevron arrow (only visible for folders) -->
+    <ImageView
+        android:id="@+id/ivChevron"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:src="@drawable/ic_chevron_down"
+        android:alpha="0.3"
+        android:visibility="gone"
+        android:contentDescription="expand" />
+
+</LinearLayout>

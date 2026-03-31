@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/aiChatRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_void"
+    android:fitsSystemWindows="true">
+
+    <!-- TOP BAR -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/aiTopBar"
+        android:layout_width="0dp" android:layout_height="52dp"
+        android:background="@color/bg_deep" android:elevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tvAiAvatar"
+            android:layout_width="34dp" android:layout_height="34dp"
+            android:layout_marginStart="14dp"
+            android:text="✦" android:textSize="15sp" android:gravity="center"
+            android:background="@drawable/bg_ai_avatar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <LinearLayout
+            android:id="@+id/llAiInfo"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="10dp" android:layout_marginEnd="4dp"
+            app:layout_constraintStart_toEndOf="@id/tvAiAvatar"
+            app:layout_constraintEnd_toStartOf="@id/ibAiMore"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:id="@+id/tvAiName"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="CodeX AI"
+                android:textColor="@color/text_primary" android:textSize="13sp"
+                android:fontFamily="@font/syne_bold" android:maxLines="1"
+                android:ellipsize="end"/>
+
+            <TextView
+                android:id="@+id/tvAiStatus"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="● Online — Ready to help"
+                android:textColor="@color/color_ai" android:textSize="10sp"/>
+        </LinearLayout>
+
+        <!-- THREE DOTS for AI screen -->
+        <ImageButton
+            android:id="@+id/ibAiMore"
+            android:layout_width="30dp" android:layout_height="30dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_card_rounded" android:padding="7dp"
+            android:src="@drawable/ic_more_horiz" android:contentDescription="More"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- CHAT MESSAGES -->
+    <ScrollView
+        android:id="@+id/chatScrollView"
+        android:layout_width="0dp" android:layout_height="0dp"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/aiTopBar"
+        app:layout_constraintBottom_toTopOf="@id/chatInputArea"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:id="@+id/llChatMessages"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="12dp" android:paddingBottom="12dp"/>
+    </ScrollView>
+
+    <!-- INPUT AREA -->
+    <LinearLayout
+        android:id="@+id/chatInputArea"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@color/bg_deep"
+        android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:paddingTop="8dp" android:paddingBottom="10dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Suggestion Pills -->
+        <HorizontalScrollView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:scrollbars="none" android:layout_marginBottom="8dp">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView style="@style/SuggestionPill" android:id="@+id/pillDebug"    android:text="Debug karo"/>
+                <TextView style="@style/SuggestionPill" android:id="@+id/pillTests"    android:text="Tests likhao"/>
+                <TextView style="@style/SuggestionPill" android:id="@+id/pillExplain"  android:text="Explain karo"/>
+                <TextView style="@style/SuggestionPill" android:id="@+id/pillOptimize" android:text="Optimize karo"/>
+                <TextView style="@style/SuggestionPill" android:id="@+id/pillRefactor" android:text="Refactor karo"/>
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Input Row -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="bottom">
+
+            <EditText
+                android:id="@+id/etChatInput"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginEnd="8dp"
+                android:hint="Code ke baare mein kuch bhi pucho..."
+                android:textColor="@color/text_primary" android:textColorHint="@color/text_dim"
+                android:textSize="12sp" android:fontFamily="@font/inter_regular"
+                android:background="@drawable/bg_card_rounded"
+                android:paddingStart="14dp" android:paddingEnd="14dp"
+                android:paddingTop="10dp" android:paddingBottom="10dp"
+                android:minLines="1" android:maxLines="4"
+                android:inputType="textMultiLine|textCapSentences"/>
+
+            <ImageButton
+                android:id="@+id/ibSend"
+                android:layout_width="42dp" android:layout_height="42dp"
+                android:src="@drawable/ic_send"
+                android:background="@drawable/bg_send_btn"
+                android:padding="11dp" android:contentDescription="Send"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- BOTTOM NAV -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="0dp" android:layout_height="60dp"
+        android:background="@color/bg_deep"
+        app:menu="@menu/menu_bottom_nav"
+        app:itemIconTint="@color/selector_nav_icon"
+        app:itemTextColor="@color/selector_nav_text"
+        app:labelVisibilityMode="labeled"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

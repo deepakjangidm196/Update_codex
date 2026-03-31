@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: #050508; width: 100%; height: 100%; overflow: hidden; }
+
+.CodeMirror {
+  height: 100vh;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 20px;
+  background: #050508;
+  color: #f0f0ff;
+}
+.CodeMirror-scroll { overflow: auto !important; }
+.CodeMirror-lines { padding: 10px 0; }
+.CodeMirror-line { padding: 0 12px; }
+.CodeMirror-gutters { background: #050508; border-right: 1px solid #1a1a28; }
+.CodeMirror-linenumber { color: #40f0f0ff; padding: 0 8px; min-width: 28px; }
+.CodeMirror-selected { background: #6366f150 !important; }
+.CodeMirror-cursor { border-left: 2px solid #06b6d4 !important; }
+.CodeMirror-activeline-background { background: #1a1a2880 !important; }
+.CodeMirror-matchingbracket { color: #06b6d4 !important; background: #6366f130; }
+
+.cm-keyword   { color: #c792ea; font-weight: bold; }
+.cm-string    { color: #c3e88d; }
+.cm-number    { color: #f78c6c; }
+.cm-comment   { color: #546e7a; font-style: italic; }
+.cm-def       { color: #82aaff; }
+.cm-variable  { color: #f0f0ff; }
+.cm-operator  { color: #89ddff; }
+.cm-property  { color: #f0f0ff; }
+.cm-atom      { color: #f78c6c; }
+.cm-tag       { color: #f07178; }
+.cm-attribute { color: #c792ea; }
+.cm-string-2  { color: #c3e88d; }
+.cm-builtin   { color: #82aaff; }
+.cm-type      { color: #ffcb6b; }
+.cm-header    { color: #818cf8; font-weight: bold; }
+.cm-hr        { color: #546e7a; }
+.cm-link      { color: #06b6d4; text-decoration: underline; }
+.cm-meta      { color: #546e7a; }
+
+.CodeMirror-hints {
+  background: #13131e !important;
+  border: 1px solid #6366f140 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.8) !important;
+  font-family: monospace;
+  font-size: 12px;
+  z-index: 9999;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.CodeMirror-hint {
+  color: #f0f0ff !important;
+  padding: 5px 12px !important;
+  border-radius: 4px;
+}
+.CodeMirror-hint-active {
+  background: #6366f130 !important;
+  color: #818cf8 !important;
+}
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/anyword-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+</head>
+<body>
+<textarea id="editor"></textarea>
+
+<script>
+// ══════════════════════════
+// SNIPPETS
+// ══════════════════════════
+var snippets = {
+  // JS
+  'fn':      'function name() {\n\t\n}',
+  'afn':     'const name = async () => {\n\t\n};',
+  'arrow':   'const name = () => {\n\t\n};',
+  'log':     'console.log();',
+  'warn':    'console.warn();',
+  'err':     'console.error();',
+  'if':      'if (condition) {\n\t\n}',
+  'ife':     'if (condition) {\n\t\n} else {\n\t\n}',
+  'for':     'for (let i = 0; i < n; i++) {\n\t\n}',
+  'forof':   'for (const item of items) {\n\t\n}',
+  'while':   'while (condition) {\n\t\n}',
+  'try':     'try {\n\t\n} catch (err) {\n\tconsole.error(err);\n}',
+  'class':   'class Name {\n\tconstructor() {\n\t\t\n\t}\n}',
+  'fetch':   'const response = await fetch(url);\nconst data = await response.json();',
+  'prom':    'new Promise((resolve, reject) => {\n\t\n});',
+  'imp':     "import  from '';",
+  'sw':      'switch (val) {\n\tcase :\n\t\t\n\t\tbreak;\n\tdefault:\n\t\t\n}',
+  // HTML
+  '!':       '<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="UTF-8">\n\t<meta name="viewport" content="width=device-width, initial-scale=1.0">\n\t<title>Document</title>\n\t<style>\n\t\t\n\t</style>\n</head>\n<body>\n\t\n\t<script>\n\t\t\n\t<\/script>\n</body>\n</html>',
+  'html':    '<!DOCTYPE html>\n<html lang="en">\n<head>\n\t<meta charset="UTF-8">\n\t<title>Page</title>\n</head>\n<body>\n\t\n</body>\n</html>',
+  'div':     '<div class="">\n\t\n</div>',
+  'span':    '<span class=""></span>',
+  'button':  '<button type="button" onclick="">\n\tClick me\n</button>',
+  'input':   '<input type="text" id="" name="" placeholder="" />',
+  'form':    '<form action="#" method="POST">\n\t\n\t<button type="submit">Submit</button>\n</form>',
+  'nav':     '<nav class="navbar">\n\t<ul>\n\t\t<li><a href="#">Home</a></li>\n\t\t<li><a href="#">About</a></li>\n\t</ul>\n</nav>',
+  'navbar':  '<nav class="navbar">\n\t<div class="brand">Logo</div>\n\t<ul class="nav-links">\n\t\t<li><a href="#">Home</a></li>\n\t\t<li><a href="#">About</a></li>\n\t\t<li><a href="#">Contact</a></li>\n\t</ul>\n</nav>',
+  'header':  '<header>\n\t\n</header>',
+  'footer':  '<footer>\n\t\n</footer>',
+  'section': '<section class="">\n\t\n</section>',
+  'card':    '<div class="card">\n\t<div class="card-header">Title</div>\n\t<div class="card-body">\n\t\t\n\t</div>\n</div>',
+  'modal':   '<div class="modal">\n\t<div class="modal-content">\n\t\t<span class="close">&times;</span>\n\t\t\n\t</div>\n</div>',
+  'ul':      '<ul>\n\t<li></li>\n\t<li></li>\n</ul>',
+  'ol':      '<ol>\n\t<li></li>\n\t<li></li>\n</ol>',
+  'table':   '<table>\n\t<thead>\n\t\t<tr><th>Col1</th><th>Col2</th></tr>\n\t</thead>\n\t<tbody>\n\t\t<tr><td></td><td></td></tr>\n\t</tbody>\n</table>',
+  'img':     '<img src="" alt="" />',
+  'a':       '<a href="#" target="_blank">Link</a>',
+  'p':       '<p></p>',
+  'h1':      '<h1></h1>',
+  'h2':      '<h2></h2>',
+  'h3':      '<h3></h3>',
+  'select':  '<select name="">\n\t<option value="">Option</option>\n</select>',
+  'scr':     '<script>\n\t\n<\/script>',
+  'sty':     '<style>\n\t\n</style>',
+  'lnk':     '<link rel="stylesheet" href="style.css" />',
+  // Python
+  'def':     'def name(params):\n\tpass',
+  'cls':     'class Name:\n\tdef __init__(self):\n\t\tpass',
+  'pr':      'print()',
+  'forr':    'for i in range(n):\n\tpass',
+  'trypy':   'try:\n\tpass\nexcept Exception as e:\n\tprint(e)',
+  'main':    'if __name__ == "__main__":\n\tmain()',
+  'with':    'with open("file", "r") as f:\n\tpass',
+  'lam':     'name = lambda x: x',
+  // CSS
+  'flex':    'display: flex;\nalign-items: center;\njustify-content: center;',
+  'grid':    'display: grid;\ngrid-template-columns: repeat(3, 1fr);\ngap: 16px;',
+  'media':   '@media (max-width: 768px) {\n\t\n}',
+  'anim':    '@keyframes name {\n\tfrom { }\n\tto { }\n}',
+  'shadow':  'box-shadow: 0 4px 16px rgba(0,0,0,0.3);',
+  'trans':   'transition: all 0.3s ease;',
+  'grad':    'background: linear-gradient(135deg, #6366f1, #06b6d4);',
+  // Java
+  'sout':    'System.out.println();',
+  'psvm':    'public static void main(String[] args) {\n\t\n}',
+  'fori':    'for (int i = 0; i < n; i++) {\n\t\n}',
+  'fore':    'for (Type item : items) {\n\t\n}',
+  'jcls':    'public class Name {\n\t\n}',
+  'arrlist': 'List<Type> name = new ArrayList<>();',
+};
+
+// Word lists per language
+var wordLists = {
+  'javascript': ['console','document','window','function','const','let','var','return',
+    'async','await','import','export','class','extends','new','this','null','undefined',
+    'true','false','typeof','instanceof','forEach','map','filter','reduce','find',
+    'addEventListener','querySelector','getElementById','fetch','Promise','setTimeout',
+    'setInterval','JSON','Math','Array','Object','String','Number','Boolean','Date',
+    'Error','try','catch','finally','throw','delete','in','of','switch','case','break',
+    'default','continue','while','do','if','else','for','yield','static','get','set',
+    'constructor','super','prototype','length','push','pop','shift','unshift','splice',
+    'slice','join','split','replace','includes','indexOf','startsWith','endsWith',
+    'trim','toUpperCase','toLowerCase','parseInt','parseFloat','isNaN','isFinite',
+    'console.log','console.error','console.warn','document.getElementById',
+    'document.querySelector','window.location','localStorage','sessionStorage'],
+  'htmlmixed': ['div','span','input','button','form','nav','navbar','header','footer',
+    'section','article','main','aside','p','h1','h2','h3','h4','h5','h6','ul','ol','li',
+    'a','img','table','tr','td','th','thead','tbody','select','option','label','textarea',
+    'script','style','link','meta','title','head','body','html','DOCTYPE','br','hr',
+    'class','id','onclick','onchange','onsubmit','onload','href','src','alt','type',
+    'placeholder','value','name','action','method','target','rel','charset','content',
+    'width','height','style','data-','aria-','role','tabindex','disabled','checked',
+    'selected','required','readonly','multiple','autocomplete','enctype'],
+  'python': ['print','def','class','if','else','elif','for','while','import','from',
+    'return','True','False','None','and','or','not','in','is','lambda','try','except',
+    'finally','with','as','pass','break','continue','range','len','list','dict','tuple',
+    'set','str','int','float','bool','type','input','open','super','self','__init__',
+    'append','extend','remove','insert','pop','sort','sorted','reversed','enumerate',
+    'zip','map','filter','any','all','sum','min','max','abs','round','isinstance',
+    'hasattr','getattr','setattr','dir','help','format','join','split','strip',
+    'upper','lower','replace','find','count','startswith','endswith','keys','values',
+    'items','get','update','numpy','pandas','os','sys','re','json','datetime'],
+  'css': ['display','flex','grid','position','absolute','relative','fixed','sticky',
+    'background','color','font-size','font-weight','font-family','margin','padding',
+    'border','border-radius','width','height','max-width','min-height','overflow',
+    'hidden','scroll','transform','transition','animation','z-index','opacity',
+    'box-shadow','text-align','align-items','justify-content','flex-direction',
+    'flex-wrap','gap','top','left','right','bottom','cursor','pointer','none','center',
+    'space-between','space-around','column','row','auto','inherit','initial','unset',
+    'rgba','rgb','hsl','px','em','rem','vh','vw','%','important','hover','focus',
+    'active','before','after','nth-child','not','calc','var','content','visibility',
+    'float','clear','object-fit','white-space','word-break','text-overflow','ellipsis',
+    'list-style','text-decoration','letter-spacing','line-height','vertical-align'],
+  'text/x-java': ['public','private','protected','class','interface','extends','implements',
+    'new','this','super','return','void','int','long','double','float','boolean','char',
+    'String','null','true','false','if','else','for','while','do','switch','case',
+    'break','default','continue','try','catch','finally','throw','throws','static',
+    'final','abstract','import','package','System','out','println','print','err',
+    'ArrayList','List','HashMap','Map','Set','Iterator','Arrays','Math','Integer',
+    'Double','Boolean','Object','Exception','RuntimeException','Override','Deprecated'],
+};
+
+// ══════════════════════════
+// CREATE EDITOR
+// ══════════════════════════
+var editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
+  mode: 'javascript',
+  lineNumbers: true,
+  indentUnit: 2,
+  tabSize: 2,
+  indentWithTabs: false,
+  lineWrapping: false,
+  autofocus: false,
+  styleActiveLine: true,
+  matchBrackets: true,
+  autoCloseBrackets: true,
+  autoCloseTags: true,
+  extraKeys: {
+    'Enter': function(cm) {
+      var cursor = cm.getCursor();
+      var line = cm.getLine(cursor.line);
+      var word = line.substring(0, cursor.ch).split(/[\s{(;,<>\n\t=+\-*\/]/).pop();
+      if (snippets[word]) {
+        var from = {line: cursor.line, ch: cursor.ch - word.length};
+        cm.replaceRange(snippets[word], from, cursor);
+        return;
+      }
+      cm.execCommand('newlineAndIndent');
+    },
+    'Tab': function(cm) {
+      var cursor = cm.getCursor();
+      var line = cm.getLine(cursor.line);
+      var word = line.substring(0, cursor.ch).split(/[\s{(;,<>\n\t=+\-*\/]/).pop();
+      if (snippets[word]) {
+        var from = {line: cursor.line, ch: cursor.ch - word.length};
+        cm.replaceRange(snippets[word], from, cursor);
+        return;
+      }
+      cm.execCommand('indentMore');
+    }
+  },
+});
+
+// ══════════════════════════
+// CUSTOM HINT
+// ══════════════════════════
+function customHint(cm) {
+  var cursor = cm.getCursor();
+  var line = cm.getLine(cursor.line);
+  var start = cursor.ch;
+  var end = cursor.ch;
+  while (start > 0 && /[\w!<]/.test(line.charAt(start - 1))) start--;
+  var word = line.slice(start, end).toLowerCase();
+  if (word.length < 1) return;
+
+  var list = [];
+  var seen = {};
+
+  // Snippets first
+  Object.keys(snippets).forEach(function(key) {
+    if (key.startsWith(word) && !seen[key]) {
+      seen[key] = true;
+      list.push({
+        text: snippets[key],
+        displayText: '⚡ ' + key,
+        hint: function(cm, data, completion) {
+          var from = data.from;
+          var to = data.to;
+          cm.replaceRange(completion.text, from, to);
+        }
+      });
+    }
+  });
+
+  // Language words
+  var mode = cm.getOption('mode');
+  var words = wordLists[mode] || wordLists['javascript'];
+  words.forEach(function(w) {
+    if (w.toLowerCase().startsWith(word) && !seen[w] && w !== word) {
+      seen[w] = true;
+      list.push({ text: w, displayText: w });
+    }
+  });
+
+  if (list.length === 0) return;
+  return {
+    list: list,
+    from: CodeMirror.Pos(cursor.line, start),
+    to: CodeMirror.Pos(cursor.line, end)
+  };
+}
+
+// Show hint on every keypress
+editor.on('inputRead', function(cm, change) {
+  if (!change.text[0]) return;
+  var char = change.text[0];
+  if (/[\w!<]/.test(char)) {
+    setTimeout(function() {
+      cm.showHint({ hint: customHint, completeSingle: false });
+    }, 100);
+  }
+});
+
+// ══════════════════════════
+// BRIDGE TO JAVA
+// ══════════════════════════
+var modeMap = {
+  'javascript': 'javascript', 'typescript': 'javascript',
+  'python': 'python',
+  'java': 'text/x-java', 'kotlin': 'text/x-kotlin',
+  'html': 'htmlmixed', 'css': 'css', 'xml': 'xml',
+  'cpp': 'text/x-c++src', 'c': 'text/x-csrc',
+  'markdown': 'markdown', 'json': 'javascript',
+};
+
+window.getCode = function() { return editor.getValue(); };
+
+window.setCode = function(code, lang) {
+  editor.setValue(code || '');
+  if (lang && modeMap[lang]) editor.setOption('mode', modeMap[lang]);
+  editor.refresh();
+};
+
+window.setLanguage = function(lang) {
+  if (lang && modeMap[lang]) editor.setOption('mode', modeMap[lang]);
+};
+
+window.insertText = function(text) {
+  var cursor = editor.getCursor();
+  editor.replaceRange(text, cursor);
+  editor.focus();
+};
+
+editor.on('change', function() {
+  if (window.CodexBridge) window.CodexBridge.onCodeChanged(editor.getValue());
+});
+
+// Ready
+setTimeout(function() {
+  editor.refresh();
+  if (window.CodexBridge) window.CodexBridge.onEditorReady();
+}, 100);
+</script>
+</body>
+</html>

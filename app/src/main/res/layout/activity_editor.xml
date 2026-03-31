@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_void"
+    android:fitsSystemWindows="true">
+
+    <!-- TOP BAR -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:background="@color/bg_deep"
+        android:elevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageView
+            android:id="@+id/ivLogo"
+            android:layout_width="32dp" android:layout_height="32dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_accent_rounded"
+            android:padding="7dp" android:src="@drawable/ic_code"
+            android:contentDescription="CodeX AI"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <TextView
+            android:id="@+id/tvProjectFile"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:layout_marginEnd="6dp"
+            android:text="MyApp / main.js"
+            android:textColor="@color/text_primary" android:textSize="13sp"
+            android:fontFamily="@font/syne_bold" android:maxLines="1"
+            android:ellipsize="middle"
+            app:layout_constraintStart_toEndOf="@id/ivLogo"
+            app:layout_constraintEnd_toStartOf="@id/ibSearch"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <ImageButton
+            android:id="@+id/ibSearch"
+            android:layout_width="30dp" android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="7dp" android:src="@drawable/ic_search"
+            android:contentDescription="Search"
+            app:layout_constraintEnd_toStartOf="@id/ibMore"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <ImageButton
+            android:id="@+id/ibMore"
+            android:layout_width="30dp" android:layout_height="30dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="7dp" android:src="@drawable/ic_more_horiz"
+            android:contentDescription="More"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- ══ WEBVIEW — tabs + editor sab andar hain ══ -->
+    <!-- Purana HorizontalScrollView tab bar HATAYA -->
+    <WebView
+        android:id="@+id/monacoWebView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toTopOf="@id/aiSuggestionCard"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!-- AI SUGGESTION CARD -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/aiSuggestionCard"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" android:layout_marginEnd="8dp"
+        android:layout_marginBottom="2dp"
+        android:visibility="visible"
+        app:cardBackgroundColor="@color/bg_panel"
+        app:cardCornerRadius="10dp" app:cardElevation="10dp"
+        app:layout_constraintBottom_toTopOf="@id/editorToolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:layout_marginBottom="6dp">
+
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="✦  AI SUGGEST" android:textColor="@color/color_ai"
+                    android:textSize="9sp" android:fontFamily="@font/syne_bold"
+                    android:background="@drawable/bg_ai_chip"
+                    android:paddingStart="8dp" android:paddingEnd="8dp"
+                    android:paddingTop="3dp" android:paddingBottom="3dp"/>
+
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Tap to accept" android:textColor="@color/text_dim"
+                    android:textSize="9sp"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSuggestionCode"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text=".then(data => setUsers(data.filter(u => u.active)))\n.catch(err => handleError(err, 'users'))"
+                android:textColor="@color/color_ai" android:textSize="11sp"
+                android:fontFamily="@font/jetbrains_mono" android:lineSpacingExtra="3dp"
+                android:layout_marginBottom="8dp"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button android:id="@+id/btnAcceptSuggestion"
+                    style="@style/Widget.AppCompat.Button.Colored"
+                    android:layout_width="wrap_content" android:layout_height="30dp"
+                    android:text="Accept" android:textSize="10sp"
+                    android:backgroundTint="@color/color_ai" android:textColor="#000"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:layout_marginEnd="6dp" android:onClick="onAcceptSuggestion"
+                    android:insetTop="0dp" android:insetBottom="0dp"/>
+
+                <Button android:id="@+id/btnDismissSuggestion"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content" android:layout_height="30dp"
+                    android:text="Dismiss" android:textSize="10sp"
+                    android:textColor="@color/text_secondary"
+                    android:background="@drawable/bg_card_rounded"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:layout_marginEnd="6dp" android:onClick="onDismissSuggestion"
+                    android:insetTop="0dp" android:insetBottom="0dp"/>
+
+                <Button android:id="@+id/btnExplainSuggestion"
+                    style="@style/Widget.AppCompat.Button.Borderless"
+                    android:layout_width="wrap_content" android:layout_height="30dp"
+                    android:text="Explain" android:textSize="10sp"
+                    android:textColor="@color/accent_bright"
+                    android:background="@drawable/bg_accent_chip"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:onClick="onExplainSuggestion"
+                    android:insetTop="0dp" android:insetBottom="0dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- EDITOR TOOLBAR -->
+    <HorizontalScrollView
+        android:id="@+id/editorToolbar"
+        android:layout_width="0dp" android:layout_height="44dp"
+        android:background="@color/bg_deep" android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="6dp" android:paddingEnd="6dp">
+
+            <!-- Symbols -->
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnBraces"    android:text="{ }"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnParens"    android:text="( )"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnBrackets"  android:text="[ ]"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnSemicolon" android:text=";"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnColon"     android:text=":"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnDot"       android:text="."/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnArrow"     android:text="=>"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnEquals"    android:text="="/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnPlus"      android:text="+"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnMinus"     android:text="-"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnQuote"     android:text="&quot;"/>
+            <Button style="@style/ToolbarSymbolButton" android:id="@+id/btnHash"      android:text="#"/>
+
+            <TextView android:layout_width="1dp" android:layout_height="20dp"
+                android:background="@color/border_default" android:layout_marginHorizontal="4dp"/>
+
+            <!-- Snippets -->
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetFn"     android:text="fn"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetLog"    android:text="log"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetIf"     android:text="if"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetFor"    android:text="for"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetTry"    android:text="try"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetClass"  android:text="cls"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetReturn" android:text="ret"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetConst"  android:text="const"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetLet"    android:text="let"/>
+            <Button style="@style/ToolbarSnippetButton" android:id="@+id/btnSnippetPrint"  android:text="print"/>
+
+            <TextView android:layout_width="1dp" android:layout_height="20dp"
+                android:background="@color/border_default" android:layout_marginHorizontal="4dp"/>
+
+            <Button android:id="@+id/btnSave"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="💾" android:textSize="15sp"
+                android:backgroundTint="@color/bg_card"
+                android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:layout_marginEnd="4dp"
+                android:insetTop="0dp" android:insetBottom="0dp"/>
+
+            <Button android:id="@+id/btnRun"
+                android:layout_width="wrap_content" android:layout_height="32dp"
+                android:text="▶ Run" android:textSize="11sp"
+                android:fontFamily="@font/syne_bold" android:textColor="#000"
+                android:backgroundTint="@color/color_green"
+                android:paddingStart="14dp" android:paddingEnd="14dp"
+                android:insetTop="0dp" android:insetBottom="0dp"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- BOTTOM NAV -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="0dp" android:layout_height="60dp"
+        android:background="@color/bg_deep"
+        app:menu="@menu/menu_bottom_nav"
+        app:itemIconTint="@color/selector_nav_icon"
+        app:itemTextColor="@color/selector_nav_text"
+        app:labelVisibilityMode="labeled"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
